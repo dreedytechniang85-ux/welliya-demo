@@ -6,6 +6,7 @@ import {
   databaseId,
 } from "@/lib/server/appwrite";
 import { Query } from "node-appwrite";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
