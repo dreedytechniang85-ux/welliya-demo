@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 152 50% 5%;
+    --card: 0 0% 100%;
+    --card-foreground: 152 50% 5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 152 50% 5%;
+    --primary: 160 84% 32%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 152 10% 96%;
+    --secondary-foreground: 152 50% 10%;
+    --muted: 152 10% 96%;
+    --muted-foreground: 152 10% 40%;
+    --accent: 152 10% 94%;
+    --accent-foreground: 152 50% 10%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 152 10% 90%;
+    --input: 152 10% 90%;
+    --ring: 160 84% 32%;
+    --radius: 0.625rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Optimisation pour mobile / bas débit */
+@layer utilities {
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+  
+  .portal-gradient-assure {
+    @apply bg-gradient-to-br from-weliya-primary-500 to-weliya-primary-700;
+  }
+  
+  .portal-gradient-medecin {
+    @apply bg-gradient-to-br from-blue-500 to-blue-700;
+  }
+  
+  .portal-gradient-assureur {
+    @apply bg-gradient-to-br from-violet-500 to-violet-700;
+  }
+  
+  .portal-gradient-pharmacien {
+    @apply bg-gradient-to-br from-orange-500 to-orange-700;
+  }
+  
+  .portal-gradient-entreprise {
+    @apply bg-gradient-to-br from-cyan-500 to-cyan-700;
+  }
+  
+  .portal-gradient-patient-libre {
+    @apply bg-gradient-to-br from-red-500 to-red-700;
+  }
+}

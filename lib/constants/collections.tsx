@@ -1,0 +1,18 @@
+export const COLLECTIONS = {
+  USERS: "users",
+  PROFILS: "profils",
+  CONSULTATIONS: "consultations",
+  ORGANISATIONS: "organisations",
+  CONTRATS: "contrats",
+  SINISTRES: "sinistres",
+  PAIEMENTS: "paiements",
+  ORDONNANCES: "ordonnances",
+  STOCKS: "stocks",
+  FACTURES_TIERS_PAYANT: "factures-tiers-payant",
+  PRISES_EN_CHARGE: "prises-en-charge",
+  REGLEMENTS_TIERS_PAYANT: "reglements-tiers-payant",
+  MOUVEMENTS_STOCK: "mouvements_stock",
+  RECU_PAIEMENTS: "recu-paiements",
+  CAISSE_JOURNAL: "journaux-caisse",
+  SESSIONS_CAISSE: "sessions-caisse",
+};
