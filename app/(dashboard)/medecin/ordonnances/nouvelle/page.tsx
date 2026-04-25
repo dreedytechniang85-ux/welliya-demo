@@ -20,6 +20,32 @@ interface MedicamentForm {
   quantite: number | "";
 }
 
+interface ConsultationItem {
+  $id: string;
+  organisationId?: string | null;
+  medecinId?: string;
+  assureId?: string;
+  patientNom?: string;
+  date?: string;
+  type?: string;
+  motif?: string;
+  diagnostic?: string;
+  notes?: string;
+  statut?: string;
+  montant?: number;
+}
+
+interface PatientItem {
+  $id: string;
+  organisationId?: string | null;
+  prenom?: string;
+  nom?: string;
+  email?: string;
+  telephone?: string;
+  role?: string;
+  actif?: boolean;
+}
+
 export default function NouvelleOrdonnancePage() {
   const { user } = useAuth();
   const router = useRouter();
@@ -30,11 +56,13 @@ export default function NouvelleOrdonnancePage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  const [consultation, setConsultation] = useState<any>(null);
-  const [patient, setPatient] = useState<any>(null);
+  const [consultation, setConsultation] = useState<ConsultationItem | null>(
+    null,
+  );
+  const [patient, setPatient] = useState<PatientItem | null>(null);
 
-  const [statut, setStatut] = useState("emise");
   const [statutPaiement, setStatutPaiement] = useState("en_attente");
   const [montantTotal, setMontantTotal] = useState("");
 
@@ -50,36 +78,64 @@ export default function NouvelleOrdonnancePage() {
 
   useEffect(() => {
     const loadData = async () => {
-      if (!consultationId || !patientId) {
+      if (!consultationId || !patientId || !user?.id) {
         setLoading(false);
+        setError("Consultation, patient ou utilisateur manquant.");
         return;
       }
 
       try {
         setLoading(true);
+        setError("");
 
         const consultationRes = await databases.getDocument(
           DB_ID,
           COLLECTIONS.CONSULTATIONS,
           consultationId,
         );
-        setConsultation(consultationRes);
 
         const patientRes = await databases.getDocument(
           DB_ID,
           COLLECTIONS.USERS,
           patientId,
         );
-        setPatient(patientRes);
-      } catch (error) {
-        console.error("Erreur chargement ordonnance :", error);
+
+        const consultationData = consultationRes as unknown as ConsultationItem;
+        const patientData = patientRes as unknown as PatientItem;
+
+        if (consultationData.medecinId !== user.id) {
+          setError(
+            "Cette consultation n’est pas rattachée à votre compte médecin.",
+          );
+          return;
+        }
+
+        if (consultationData.assureId !== patientId) {
+          setError("Le patient fourni ne correspond pas à la consultation.");
+          return;
+        }
+
+        if (
+          user.organisationId &&
+          consultationData.organisationId &&
+          consultationData.organisationId !== user.organisationId
+        ) {
+          setError("Cette consultation appartient à une autre organisation.");
+          return;
+        }
+
+        setConsultation(consultationData);
+        setPatient(patientData);
+      } catch (err) {
+        console.error("Erreur chargement ordonnance :", err);
+        setError("Impossible de charger les informations de la consultation.");
       } finally {
         setLoading(false);
       }
     };
 
     loadData();
-  }, [consultationId, patientId]);
+  }, [consultationId, patientId, user?.id, user?.organisationId]);
 
   const addMedicament = () => {
     setMedicaments((prev) => [
@@ -131,13 +187,20 @@ export default function NouvelleOrdonnancePage() {
     return medicaments.filter(isValidMedicament);
   }, [medicaments]);
 
+  const totalQuantites = useMemo(() => {
+    return validMedicaments.reduce(
+      (sum, m) => sum + Number(m.quantite || 0),
+      0,
+    );
+  }, [validMedicaments]);
+
   const handleSaveOrdonnance = async () => {
     if (!user) {
       alert("Utilisateur non connecté");
       return;
     }
 
-    if (!consultationId || !patientId) {
+    if (!consultationId || !patientId || !consultation) {
       alert("Consultation ou patient manquant");
       return;
     }
@@ -158,7 +221,7 @@ export default function NouvelleOrdonnancePage() {
         assureId: patientId,
         patientNom: patient
           ? `${patient.prenom || ""} ${patient.nom || ""}`.trim()
-          : "",
+          : consultation.patientNom || "",
         consultationMotif: consultation?.motif || "",
         consultationDiagnostic: consultation?.diagnostic || "",
         date: new Date().toISOString(),
@@ -177,10 +240,10 @@ export default function NouvelleOrdonnancePage() {
 
       alert("✅ Ordonnance créée avec succès");
       router.push(
-        `/medecin/consultations?ordonnance=${ordonnance.$id}&created=${consultationId}`,
+        `/medecin/ordonnances?created=${ordonnance.$id}&consultationId=${consultationId}`,
       );
-    } catch (error) {
-      console.error("Erreur création ordonnance :", error);
+    } catch (err) {
+      console.error("Erreur création ordonnance :", err);
       alert("Erreur lors de la création de l'ordonnance");
     } finally {
       setSaving(false);
@@ -206,7 +269,17 @@ export default function NouvelleOrdonnancePage() {
             </CardContent>
           </Card>
         ) : loading ? (
-          <p>Chargement...</p>
+          <Card>
+            <CardContent className="py-8 text-center text-muted-foreground">
+              Chargement...
+            </CardContent>
+          </Card>
+        ) : error ? (
+          <Card>
+            <CardContent className="py-8 text-center text-red-600">
+              {error}
+            </CardContent>
+          </Card>
         ) : (
           <>
             <Card>
@@ -217,7 +290,9 @@ export default function NouvelleOrdonnancePage() {
               <CardContent className="space-y-2">
                 <p>
                   <span className="font-medium">Patient :</span>{" "}
-                  {patient ? `${patient.prenom} ${patient.nom}` : "Non trouvé"}
+                  {patient
+                    ? `${patient.prenom || ""} ${patient.nom || ""}`.trim()
+                    : "Non trouvé"}
                 </p>
                 <p>
                   <span className="font-medium">Motif :</span>{" "}
@@ -230,6 +305,10 @@ export default function NouvelleOrdonnancePage() {
                 <p>
                   <span className="font-medium">Type :</span>{" "}
                   {consultation?.type || "-"}
+                </p>
+                <p>
+                  <span className="font-medium">Date :</span>{" "}
+                  {consultation?.date?.slice(0, 16).replace("T", " ") || "-"}
                 </p>
               </CardContent>
             </Card>
@@ -365,6 +444,17 @@ export default function NouvelleOrdonnancePage() {
                     </div>
                   </div>
                 ))}
+
+                <div className="rounded-lg border p-4 bg-blue-50 text-sm space-y-1">
+                  <p>
+                    <span className="font-medium">Médicaments valides :</span>{" "}
+                    {validMedicaments.length}
+                  </p>
+                  <p>
+                    <span className="font-medium">Quantité totale :</span>{" "}
+                    {totalQuantites}
+                  </p>
+                </div>
               </CardContent>
             </Card>
 

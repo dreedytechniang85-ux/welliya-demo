@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type ValidationStatus = "en_attente" | "valide" | "rejete";
-type AdminTab = "users" | "organisations";
+type AdminTab = "users" | "medecins_libres" | "organisations";
 
 function resolveStatus(item: any): ValidationStatus {
   if (item?.statutValidation) return item.statutValidation;
@@ -25,6 +25,14 @@ function badgeLabel(status: ValidationStatus) {
   return "En attente";
 }
 
+function isMedecinLibre(item: any) {
+  return (
+    item.role === "medecin" &&
+    item.typeCompte === "libre" &&
+    item.modeExercice === "independant"
+  );
+}
+
 export default function SuperAdminPage() {
   const [tab, setTab] = useState<AdminTab>("users");
 
@@ -33,9 +41,11 @@ export default function SuperAdminPage() {
   const [loading, setLoading] = useState(true);
 
   const [searchUsers, setSearchUsers] = useState("");
+  const [searchMedecins, setSearchMedecins] = useState("");
   const [searchOrganisations, setSearchOrganisations] = useState("");
 
   const [userStatusFilter, setUserStatusFilter] = useState("all");
+  const [medecinStatusFilter, setMedecinStatusFilter] = useState("all");
   const [organisationStatusFilter, setOrganisationStatusFilter] =
     useState("all");
 
@@ -157,14 +167,23 @@ export default function SuperAdminPage() {
     }
   };
 
+  const medecinsLibres = useMemo(() => {
+    return users.filter(isMedecinLibre);
+  }, [users]);
+
+  const autresUsers = useMemo(() => {
+    return users.filter((u) => !isMedecinLibre(u));
+  }, [users]);
+
   const filteredUsers = useMemo(() => {
-    let data = [...users];
+    let data = [...autresUsers];
 
     if (userStatusFilter !== "all") {
       data = data.filter((u) => resolveStatus(u) === userStatusFilter);
     }
 
     const value = searchUsers.toLowerCase().trim();
+
     if (value) {
       data = data.filter(
         (u) =>
@@ -176,7 +195,31 @@ export default function SuperAdminPage() {
     }
 
     return data;
-  }, [users, searchUsers, userStatusFilter]);
+  }, [autresUsers, searchUsers, userStatusFilter]);
+
+  const filteredMedecinsLibres = useMemo(() => {
+    let data = [...medecinsLibres];
+
+    if (medecinStatusFilter !== "all") {
+      data = data.filter((u) => resolveStatus(u) === medecinStatusFilter);
+    }
+
+    const value = searchMedecins.toLowerCase().trim();
+
+    if (value) {
+      data = data.filter(
+        (u) =>
+          (u.prenom || "").toLowerCase().includes(value) ||
+          (u.nom || "").toLowerCase().includes(value) ||
+          (u.email || "").toLowerCase().includes(value) ||
+          (u.telephone || "").toLowerCase().includes(value) ||
+          (u.specialite || "").toLowerCase().includes(value) ||
+          (u.numeroOrdre || "").toLowerCase().includes(value),
+      );
+    }
+
+    return data;
+  }, [medecinsLibres, searchMedecins, medecinStatusFilter]);
 
   const filteredOrganisations = useMemo(() => {
     let data = [...organisations];
@@ -186,6 +229,7 @@ export default function SuperAdminPage() {
     }
 
     const value = searchOrganisations.toLowerCase().trim();
+
     if (value) {
       data = data.filter(
         (o) =>
@@ -200,10 +244,23 @@ export default function SuperAdminPage() {
 
   const stats = useMemo(() => {
     return {
-      usersPending: users.filter((u) => resolveStatus(u) === "en_attente")
+      usersPending: autresUsers.filter((u) => resolveStatus(u) === "en_attente")
         .length,
-      usersRejected: users.filter((u) => resolveStatus(u) === "rejete").length,
-      usersValidated: users.filter((u) => resolveStatus(u) === "valide").length,
+      usersRejected: autresUsers.filter((u) => resolveStatus(u) === "rejete")
+        .length,
+      usersValidated: autresUsers.filter((u) => resolveStatus(u) === "valide")
+        .length,
+
+      medecinsPending: medecinsLibres.filter(
+        (u) => resolveStatus(u) === "en_attente",
+      ).length,
+      medecinsRejected: medecinsLibres.filter(
+        (u) => resolveStatus(u) === "rejete",
+      ).length,
+      medecinsValidated: medecinsLibres.filter(
+        (u) => resolveStatus(u) === "valide",
+      ).length,
+
       orgPending: organisations.filter((o) => resolveStatus(o) === "en_attente")
         .length,
       orgRejected: organisations.filter((o) => resolveStatus(o) === "rejete")
@@ -211,7 +268,7 @@ export default function SuperAdminPage() {
       orgValidated: organisations.filter((o) => resolveStatus(o) === "valide")
         .length,
     };
-  }, [users, organisations]);
+  }, [autresUsers, medecinsLibres, organisations]);
 
   return (
     <ProtectedRoute allowedRoles={["super_admin"]}>
@@ -219,8 +276,8 @@ export default function SuperAdminPage() {
         <div>
           <h1 className="text-2xl font-bold">Super administration WELIYA</h1>
           <p className="text-muted-foreground">
-            Validez les comptes individuels et les organisations avant
-            activation.
+            Validez les comptes individuels, les médecins libres et les
+            organisations avant activation.
           </p>
         </div>
 
@@ -236,34 +293,56 @@ export default function SuperAdminPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
-          <div className="p-4 bg-yellow-100 rounded">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-9">
+          <div className="rounded bg-yellow-100 p-4 text-sm">
             Users attente: {stats.usersPending}
           </div>
-          <div className="p-4 bg-green-100 rounded">
+          <div className="rounded bg-green-100 p-4 text-sm">
             Users validés: {stats.usersValidated}
           </div>
-          <div className="p-4 bg-red-100 rounded">
+          <div className="rounded bg-red-100 p-4 text-sm">
             Users rejetés: {stats.usersRejected}
           </div>
-          <div className="p-4 bg-yellow-100 rounded">
+
+          <div className="rounded bg-yellow-100 p-4 text-sm">
+            Médecins attente: {stats.medecinsPending}
+          </div>
+          <div className="rounded bg-green-100 p-4 text-sm">
+            Médecins validés: {stats.medecinsValidated}
+          </div>
+          <div className="rounded bg-red-100 p-4 text-sm">
+            Médecins rejetés: {stats.medecinsRejected}
+          </div>
+
+          <div className="rounded bg-yellow-100 p-4 text-sm">
             Orgs attente: {stats.orgPending}
           </div>
-          <div className="p-4 bg-green-100 rounded">
+          <div className="rounded bg-green-100 p-4 text-sm">
             Orgs validées: {stats.orgValidated}
           </div>
-          <div className="p-4 bg-red-100 rounded">
+          <div className="rounded bg-red-100 p-4 text-sm">
             Orgs rejetées: {stats.orgRejected}
           </div>
         </div>
 
-        {/* ONGLETS */}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant={tab === "users" ? "default" : "outline"}
             onClick={() => setTab("users")}
           >
             Comptes individuels
+          </Button>
+
+          <Button
+            variant={tab === "medecins_libres" ? "default" : "outline"}
+            onClick={() => setTab("medecins_libres")}
+          >
+            Médecins libres
+            {stats.medecinsPending > 0 && (
+              <span className="ml-2 rounded-full bg-white/20 px-2 text-xs">
+                {stats.medecinsPending}
+              </span>
+            )}
           </Button>
 
           <Button
@@ -275,11 +354,12 @@ export default function SuperAdminPage() {
         </div>
 
         {tab === "users" && (
-          <div className="space-y-4 bg-white p-4 rounded-lg shadow">
+          <div className="space-y-4 rounded-lg bg-white p-4 shadow">
             <div>
               <h2 className="text-lg font-semibold">Comptes individuels</h2>
               <p className="text-sm text-muted-foreground">
-                Comptes créés hors gestion interne d’organisation.
+                Comptes créés hors gestion interne d’organisation, sauf médecins
+                libres.
               </p>
             </div>
 
@@ -294,7 +374,7 @@ export default function SuperAdminPage() {
               <select
                 value={userStatusFilter}
                 onChange={(e) => setUserStatusFilter(e.target.value)}
-                className="border p-2 rounded"
+                className="rounded border p-2"
               >
                 <option value="all">Tous statuts</option>
                 <option value="en_attente">En attente</option>
@@ -315,9 +395,9 @@ export default function SuperAdminPage() {
                   return (
                     <div
                       key={item.$id}
-                      className="border rounded-lg p-4 space-y-3"
+                      className="space-y-3 rounded-lg border p-4"
                     >
-                      <div className="flex justify-between items-center">
+                      <div className="flex items-center justify-between">
                         <div>
                           <p className="font-semibold">
                             {item.prenom} {item.nom}
@@ -328,13 +408,13 @@ export default function SuperAdminPage() {
                         </div>
 
                         <span
-                          className={`text-xs px-2 py-1 rounded ${badgeClass(status)}`}
+                          className={`rounded px-2 py-1 text-xs ${badgeClass(status)}`}
                         >
                           {badgeLabel(status)}
                         </span>
                       </div>
 
-                      <div className="text-sm space-y-1">
+                      <div className="space-y-1 text-sm">
                         <p>
                           <span className="font-medium">Rôle :</span>{" "}
                           {item.role}
@@ -395,8 +475,194 @@ export default function SuperAdminPage() {
           </div>
         )}
 
+        {tab === "medecins_libres" && (
+          <div className="space-y-4 rounded-lg bg-white p-4 shadow">
+            <div>
+              <h2 className="text-lg font-semibold">Médecins libres</h2>
+              <p className="text-sm text-muted-foreground">
+                Médecins indépendants inscrits directement sur WELIYA. Une fois
+                validés, ils deviennent visibles dans l’annuaire.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Input
+                placeholder="Rechercher médecin, spécialité, numéro ordre..."
+                value={searchMedecins}
+                onChange={(e) => setSearchMedecins(e.target.value)}
+                className="max-w-md"
+              />
+
+              <select
+                value={medecinStatusFilter}
+                onChange={(e) => setMedecinStatusFilter(e.target.value)}
+                className="rounded border p-2"
+              >
+                <option value="all">Tous statuts</option>
+                <option value="en_attente">En attente</option>
+                <option value="valide">Validés</option>
+                <option value="rejete">Rejetés</option>
+              </select>
+            </div>
+
+            {loading ? (
+              <p>Chargement...</p>
+            ) : filteredMedecinsLibres.length === 0 ? (
+              <p className="text-gray-500">Aucun médecin libre trouvé</p>
+            ) : (
+              <div className="grid gap-4">
+                {filteredMedecinsLibres.map((item) => {
+                  const status = resolveStatus(item);
+
+                  return (
+                    <div
+                      key={item.$id}
+                      className="space-y-4 rounded-lg border p-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="text-lg font-semibold">
+                            Dr {item.prenom} {item.nom}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {item.email || "-"} · {item.telephone || "-"}
+                          </p>
+                        </div>
+
+                        <span
+                          className={`rounded px-2 py-1 text-xs ${badgeClass(status)}`}
+                        >
+                          {badgeLabel(status)}
+                        </span>
+                      </div>
+
+                      <div className="grid gap-3 text-sm md:grid-cols-2 lg:grid-cols-3">
+                        <p>
+                          <span className="font-medium">Spécialité :</span>{" "}
+                          {item.specialite || "-"}
+                        </p>
+
+                        <p>
+                          <span className="font-medium">N° ordre :</span>{" "}
+                          {item.numeroOrdre || "-"}
+                        </p>
+
+                        <p>
+                          <span className="font-medium">Établissement :</span>{" "}
+                          {item.etablissement || "-"}
+                        </p>
+
+                        <p>
+                          <span className="font-medium">Adresse cabinet :</span>{" "}
+                          {item.adresseCabinet || "-"}
+                        </p>
+
+                        <p>
+                          <span className="font-medium">
+                            Tarif consultation :
+                          </span>{" "}
+                          {Number(item.tarifConsultation || 0).toLocaleString(
+                            "fr-FR",
+                          )}{" "}
+                          FCFA
+                        </p>
+
+                        <p>
+                          <span className="font-medium">
+                            Tarif téléconsultation :
+                          </span>{" "}
+                          {Number(
+                            item.tarifTeleconsultation || 0,
+                          ).toLocaleString("fr-FR")}{" "}
+                          FCFA
+                        </p>
+
+                        <p>
+                          <span className="font-medium">
+                            Téléconsultation :
+                          </span>{" "}
+                          {item.teleconsultationActive ? "Oui" : "Non"}
+                        </p>
+
+                        <p>
+                          <span className="font-medium">
+                            Visible annuaire :
+                          </span>{" "}
+                          {item.visibleAnnuaire ? "Oui" : "Non"}
+                        </p>
+
+                        <p>
+                          <span className="font-medium">Type compte :</span>{" "}
+                          {item.typeCompte || "-"}
+                        </p>
+                      </div>
+
+                      {item.bio && (
+                        <div className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+                          <span className="font-medium">Présentation :</span>{" "}
+                          {item.bio}
+                        </div>
+                      )}
+
+                      {item.commentaireValidation && (
+                        <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                          <span className="font-medium">Commentaire :</span>{" "}
+                          {item.commentaireValidation}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          onClick={() =>
+                            handleUpdateUser(
+                              item.$id,
+                              "valide",
+                              "Médecin libre validé. Il est maintenant actif et visible dans l’annuaire.",
+                            )
+                          }
+                          disabled={actionLoading === item.$id}
+                        >
+                          Valider médecin
+                        </Button>
+
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            handleUpdateUser(
+                              item.$id,
+                              "en_attente",
+                              "Médecin libre remis en attente.",
+                            )
+                          }
+                          disabled={actionLoading === item.$id}
+                        >
+                          Remettre en attente
+                        </Button>
+
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            handleUpdateUser(
+                              item.$id,
+                              "rejete",
+                              "Médecin libre rejeté.",
+                            )
+                          }
+                          disabled={actionLoading === item.$id}
+                        >
+                          Rejeter
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {tab === "organisations" && (
-          <div className="space-y-4 bg-white p-4 rounded-lg shadow">
+          <div className="space-y-4 rounded-lg bg-white p-4 shadow">
             <div>
               <h2 className="text-lg font-semibold">Organisations</h2>
               <p className="text-sm text-muted-foreground">
@@ -415,7 +681,7 @@ export default function SuperAdminPage() {
               <select
                 value={organisationStatusFilter}
                 onChange={(e) => setOrganisationStatusFilter(e.target.value)}
-                className="border p-2 rounded"
+                className="rounded border p-2"
               >
                 <option value="all">Tous statuts</option>
                 <option value="en_attente">En attente</option>
@@ -436,9 +702,9 @@ export default function SuperAdminPage() {
                   return (
                     <div
                       key={item.$id}
-                      className="border rounded-lg p-4 space-y-3"
+                      className="space-y-3 rounded-lg border p-4"
                     >
-                      <div className="flex justify-between items-center">
+                      <div className="flex items-center justify-between">
                         <div>
                           <p className="font-semibold">{item.nom}</p>
                           <p className="text-sm text-muted-foreground">
@@ -447,13 +713,13 @@ export default function SuperAdminPage() {
                         </div>
 
                         <span
-                          className={`text-xs px-2 py-1 rounded ${badgeClass(status)}`}
+                          className={`rounded px-2 py-1 text-xs ${badgeClass(status)}`}
                         >
                           {badgeLabel(status)}
                         </span>
                       </div>
 
-                      <div className="text-sm space-y-1">
+                      <div className="space-y-1 text-sm">
                         <p>
                           <span className="font-medium">Type :</span>{" "}
                           {item.typeOrganisation || "-"}

@@ -37,12 +37,16 @@ export function ProtectedRoute({
     }
 
     if (!allowedRoles.includes(user.role)) {
-      router.replace(ROLE_REDIRECTS[user.role]);
+      router.replace(ROLE_REDIRECTS[user.role] || "/");
     }
   }, [user, isLoading, allowedRoles, router]);
 
   if (isLoading) {
-    return <p>Chargement...</p>;
+    return (
+      <div className="flex min-h-[200px] items-center justify-center">
+        <p className="text-sm text-muted-foreground">Chargement...</p>
+      </div>
+    );
   }
 
   if (!user) {

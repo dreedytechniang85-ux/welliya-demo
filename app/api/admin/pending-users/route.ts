@@ -33,9 +33,9 @@ export async function GET() {
       Query.limit(200),
     ]);
 
-    const users = res.documents.filter(
-      (u: any) => !u.organisationId || !u.isOwner,
-    );
+    const users = res.documents.filter((u: any) => {
+      return u.role === "patient_libre" || u.typeCompte === "libre";
+    });
 
     return NextResponse.json({
       success: true,

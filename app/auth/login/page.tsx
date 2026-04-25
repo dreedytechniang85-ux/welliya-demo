@@ -113,16 +113,28 @@ const ROLE_DESCRIPTIONS: Partial<Record<UserRole, string>> = {
     "Gérez l’ensemble de la plateforme, les organisations et les paramètres globaux.",
 };
 
-const redirectMap: Record<UserRole, string> = {
-  assure: "/assure",
-  medecin: "/medecin",
-  assureur: "/assureur",
-  pharmacien: "/pharmacien",
-  entreprise: "/entreprise",
-  patient_libre: "/patient-libre",
-  admin_organisation: "/admin-organisation",
-  super_admin: "/admin",
-};
+function getRedirectPath(user: any) {
+  if (
+    user.role === "medecin" &&
+    user.typeCompte === "libre" &&
+    user.modeExercice === "independant"
+  ) {
+    return "/medecin-libre";
+  }
+
+  const redirectMap: Record<UserRole, string> = {
+    assure: "/assure",
+    medecin: "/medecin",
+    assureur: "/assureur",
+    pharmacien: "/pharmacien",
+    entreprise: "/entreprise",
+    patient_libre: "/patient-libre",
+    admin_organisation: "/admin-organisation",
+    super_admin: "/admin",
+  };
+
+  return redirectMap[user.role as UserRole] || "/auth/login";
+}
 
 export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
@@ -170,7 +182,18 @@ export default function LoginPage() {
       return;
     }
 
-    router.push(redirectMap[user.role]);
+    const isValidated =
+      user.statutValidation === "valide" ||
+      (user.actif === true && !user.statutValidation);
+
+    if (!user.actif || !isValidated) {
+      setErrorMessage("Votre compte est en attente de validation.");
+      await logout();
+      router.push("/auth/pending");
+      return;
+    }
+
+    router.push(getRedirectPath(user));
   };
 
   const currentRoleStyle = selectedRole

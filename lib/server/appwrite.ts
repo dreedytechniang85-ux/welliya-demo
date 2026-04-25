@@ -9,6 +9,7 @@ import {
   Permission,
   Role,
   Storage,
+  Users,
 } from "node-appwrite";
 
 const endpoint = process.env.APPWRITE_ENDPOINT!;
@@ -42,6 +43,17 @@ const caisseJournalCollectionId =
 const sessionsCaisseCollectionId =
   process.env.APPWRITE_SESSIONS_CAISSE_COLLECTION_ID!;
 
+// NOUVEAU
+const dossiersMedicauxCollectionId =
+  process.env.APPWRITE_DOSSIERS_MEDICAUX_COLLECTION_ID!;
+
+const documentsMedicauxCollectionId =
+  process.env.APPWRITE_DOCUMENTS_MEDICAUX_COLLECTION_ID!;
+const accesDmpCollectionId = process.env.APPWRITE_ACCES_DMP_COLLECTION_ID!;
+const journalAccesDmpCollectionId =
+  process.env.APPWRITE_JOURNAL_ACCES_DMP_COLLECTION_ID!;
+const antecedentsCollectionId = process.env.APPWRITE_ANTECEDENTS_COLLECTION_ID!;
+
 export const SESSION_COOKIE = "weliya-session";
 
 export const COLLECTIONS = {
@@ -61,6 +73,14 @@ export const COLLECTIONS = {
   RECU_PAIEMENTS: recuPaiementsCollectionId,
   CAISSE_JOURNAL: caisseJournalCollectionId,
   SESSIONS_CAISSE: sessionsCaisseCollectionId,
+  JOURNAL_CAISSE_DMP: journalAccesDmpCollectionId,
+
+  // NOUVEAU
+  DOSSIERS_MEDICAUX: dossiersMedicauxCollectionId,
+  DOCUMENTS_MEDICAUX: documentsMedicauxCollectionId,
+  ACCES_DMP: accesDmpCollectionId,
+  JOURNAL_ACCES_DMP: journalAccesDmpCollectionId,
+  ANTECEDENTS: antecedentsCollectionId,
 } as const;
 
 // Client admin : API key, seulement côté serveur
@@ -75,6 +95,7 @@ export function createAdminClient() {
     account: new Account(client),
     databases: new Databases(client),
     storage: new Storage(client),
+    users: new Users(client),
   };
 }
 

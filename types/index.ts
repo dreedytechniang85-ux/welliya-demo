@@ -45,6 +45,9 @@ export type UserRole =
 // --------------------------------------------
 // UTILISATEURS
 // --------------------------------------------
+export type TypeCompte = "libre" | "organisationnel";
+export type ModeExercice = "independant" | "organisation";
+
 export interface User {
   id: string;
   email: string;
@@ -56,13 +59,36 @@ export interface User {
   dateCreation: string;
   actif: boolean;
 
-  // SaaS
+  // rattachement organisationnel
   organisationId?: string | null;
   isOwner?: boolean;
+
+  // validation
   statutValidation?: "en_attente" | "valide" | "rejete";
   commentaireValidation?: string;
   validatedBy?: string | null;
   dateValidation?: string | null;
+
+  // nouveau
+  typeCompte: TypeCompte;
+  modeExercice?: ModeExercice | null;
+
+  // utile pour les professionnels
+  peutExercerEnIndependant?: boolean;
+  visibleAnnuaire?: boolean;
+
+  specialite?: string;
+  numeroOrdre?: string;
+  etablissement?: string;
+  adresseCabinet?: string;
+  bio?: string;
+  teleconsultationActive?: boolean;
+  tarifConsultation?: number;
+  tarifTeleconsultation?: number;
+
+  // trace fonctionnelle
+  creeParOrganisationId?: string | null;
+  creeParUserId?: string | null;
 }
 
 // --------------------------------------------
@@ -167,9 +193,16 @@ export interface Paiement {
 export interface DossierMedical {
   id: string;
   organisationId?: string | null;
-  assureId: string;
+  patientId: string;
   groupeSanguin?: string;
   allergies?: string;
+  maladiesChroniques?: string;
+  traitementsEnCours?: string;
+  contactUrgenceNom?: string;
+  contactUrgenceTelephone?: string;
+  medecinTraitantId?: string | null;
+  dateCreation: string;
+  dateMiseAJour?: string;
 }
 
 export interface AntecedentMedical {
@@ -180,6 +213,60 @@ export interface AntecedentMedical {
   description: string;
   date: string;
   actif: boolean;
+}
+// --------------------------------------------
+// CONFIDENTIALITÉ / ACCÈS DMP
+// --------------------------------------------
+export type ProfessionnelDMP = "medecin" | "pharmacien" | "assureur";
+
+export type NiveauAccesDMP = "complet" | "limite" | "ordonnance_seulement";
+
+export type StatutAccesDMP = "actif" | "revoque" | "expire";
+
+export interface AccesDMP {
+  id: string;
+  organisationId?: string | null;
+  patientId: string;
+  professionnelId: string;
+  professionnelNom: string;
+  professionnelRole: ProfessionnelDMP;
+  niveauAcces: NiveauAccesDMP;
+  statut: StatutAccesDMP;
+  dateDebut: string;
+  dateFin?: string;
+  accordePar: string;
+  dateCreation: string;
+}
+
+// --------------------------------------------
+// JOURNAL D'ACCÈS DMP
+// --------------------------------------------
+export type ActionJournalDMP =
+  | "lecture"
+  | "modification"
+  | "telechargement"
+  | "partage"
+  | "revocation";
+
+export type RessourceJournalDMP =
+  | "dossier_medical"
+  | "document_medical"
+  | "ordonnance"
+  | "consultation"
+  | "acces_dmp";
+
+export interface JournalAccesDMP {
+  id: string;
+  organisationId?: string | null;
+  patientId: string;
+  utilisateurId: string;
+  utilisateurNom: string;
+  roleUtilisateur: UserRole | "systeme";
+  action: ActionJournalDMP;
+  ressource: RessourceJournalDMP;
+  ressourceId?: string;
+  dateAction: string;
+  details?: string;
 }
 
 // --------------------------------------------

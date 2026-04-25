@@ -17,6 +17,18 @@ function resolveValidationStatus(userDoc: any): ValidationStatus {
   return userDoc?.actif ? "valide" : "en_attente";
 }
 
+function clearSessionCookie(response: NextResponse) {
+  response.cookies.set(SESSION_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    expires: new Date(0),
+  });
+
+  return response;
+}
+
 export async function GET() {
   try {
     const { account } = await createSessionClient();
@@ -31,15 +43,9 @@ export async function GET() {
     );
 
     if (!userDoc) {
-      const response = NextResponse.json({ user: null }, { status: 200 });
-      response.cookies.set(SESSION_COOKIE, "", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        expires: new Date(0),
-      });
-      return response;
+      return clearSessionCookie(
+        NextResponse.json({ user: null }, { status: 200 }),
+      );
     }
 
     const validationStatus = resolveValidationStatus(userDoc);
@@ -48,18 +54,12 @@ export async function GET() {
       try {
         await account.deleteSession("current");
       } catch (e) {
-        console.error("Erreur suppression session /me :", e);
+        console.error("Erreur suppression session /api/auth/me :", e);
       }
 
-      const response = NextResponse.json({ user: null }, { status: 200 });
-      response.cookies.set(SESSION_COOKIE, "", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        expires: new Date(0),
-      });
-      return response;
+      return clearSessionCookie(
+        NextResponse.json({ user: null }, { status: 200 }),
+      );
     }
 
     return NextResponse.json({
@@ -70,17 +70,19 @@ export async function GET() {
         email: userDoc.email,
         telephone: userDoc.telephone,
         role: userDoc.role,
+        avatar: userDoc.avatar ?? "",
         dateCreation: userDoc.dateCreation,
         actif: userDoc.actif,
         organisationId: userDoc.organisationId ?? null,
         isOwner: userDoc.isOwner ?? false,
-
-        // optionnel / futur
         statutValidation: userDoc.statutValidation ?? validationStatus,
         commentaireValidation: userDoc.commentaireValidation ?? "",
+        validatedBy: userDoc.validatedBy ?? null,
+        dateValidation: userDoc.dateValidation ?? null,
       },
     });
   } catch (error) {
+    console.error("Erreur /api/auth/me :", error);
     return NextResponse.json({ user: null }, { status: 200 });
   }
 }

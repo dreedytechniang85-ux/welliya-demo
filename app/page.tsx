@@ -186,7 +186,22 @@ export default function HomePage() {
               </Button>
             </Link>
 
-            <a href="#contact">
+            <Link href="/auth/register/patient">
+              <Button className="rounded-xl px-6">
+                Créer mon compte patient
+              </Button>
+            </Link>
+
+            <Link href="/auth/register/medecin">
+              <Button
+                variant="outline"
+                className="hidden rounded-xl px-6 md:inline-flex"
+              >
+                Créer un compte médecin
+              </Button>
+            </Link>
+
+            <a href="#contact" className="hidden md:block">
               <Button className="rounded-xl px-6">Demander une démo</Button>
             </a>
           </div>
@@ -200,6 +215,11 @@ export default function HomePage() {
       >
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-2 lg:items-center">
           <div className="space-y-8">
+            <Link href="/annuaire/medecins">
+              <Button variant="outline" className="rounded-xl px-6">
+                Trouver un médecin
+              </Button>
+            </Link>
             <div className="inline-flex items-center rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-sm font-medium text-emerald-300">
               <span className="mr-2 h-2 w-2 rounded-full bg-emerald-400" />
               Plateforme SaaS santé — Sénégal
@@ -416,9 +436,22 @@ export default function HomePage() {
                     ))}
                   </div>
 
-                  <Link href="/auth/login">
+                  <Link
+                    href={
+                      role.title === "Portail Patient libre"
+                        ? "/auth/register/patient"
+                        : role.title === "Portail Médecin"
+                          ? "/auth/register/medecin"
+                          : "/auth/login"
+                    }
+                  >
                     <Button variant="outline" className="rounded-xl">
-                      Accéder à la plateforme
+                      {role.title === "Portail Patient libre"
+                        ? "Créer un compte patient"
+                        : role.title === "Portail Médecin"
+                          ? "Créer un compte médecin"
+                          : "Accéder à la plateforme"}
+
                       <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
                   </Link>

@@ -31,6 +31,7 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
       { label: "Trouver un médecin", href: "/assure/annuaire", icon: "Search" },
     ],
   },
+
   medecin: {
     role: "medecin",
     label: "Espace Médecin",
@@ -39,10 +40,11 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
     icon: "Stethoscope",
     navItems: [
       { label: "Tableau de bord", href: "/medecin", icon: "LayoutDashboard" },
+      { label: "Mon profil", href: "/medecin/profil", icon: "UserCircle" },
       { label: "Mes patients", href: "/medecin/patients", icon: "Users" },
       {
         label: "Consultations",
-        href: "/medecin/consultation",
+        href: "/medecin/consultations",
         icon: "ClipboardList",
       },
       {
@@ -54,6 +56,7 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
       { label: "Planning", href: "/medecin/planning", icon: "Calendar" },
     ],
   },
+
   assureur: {
     role: "assureur",
     label: "Espace Assureur",
@@ -98,6 +101,7 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
       },
     ],
   },
+
   pharmacien: {
     role: "pharmacien",
     label: "Espace Pharmacien",
@@ -130,6 +134,7 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
       },
     ],
   },
+
   entreprise: {
     role: "entreprise",
     label: "Espace Entreprise",
@@ -161,6 +166,7 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
       { label: "Demandes", href: "/entreprise/demandes", icon: "Inbox" },
     ],
   },
+
   patient_libre: {
     role: "patient_libre",
     label: "Espace Patient Libre",
@@ -174,28 +180,63 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
         icon: "LayoutDashboard",
       },
       {
-        label: "Consulter",
-        href: "/patient-libre/consulter",
+        label: "Profil / paramètres",
+        href: "/patient-libre/profil",
+        icon: "Settings",
+      },
+      {
+        label: "Mon DMP",
+        href: "/patient-libre/dmp",
+        icon: "Heart",
+      },
+      {
+        label: "Confidentialité DMP",
+        href: "/patient-libre/confidentialite",
+        icon: "Lock",
+      },
+      {
+        label: "Journal DMP",
+        href: "/patient-libre/journal-dmp",
+        icon: "ShieldCheck",
+      },
+      {
+        label: "Documents médicaux",
+        href: "/patient-libre/documents",
+        icon: "FolderOpen",
+      },
+      {
+        label: "Consultations",
+        href: "/patient-libre/consultations",
         icon: "Stethoscope",
       },
       {
-        label: "Téléconsultation",
-        href: "/patient-libre/teleconsultation",
+        label: "Téléconsultations",
+        href: "/patient-libre/teleconsultations",
         icon: "Video",
       },
-      { label: "Mon DMP", href: "/dmp", icon: "Heart" },
       {
-        label: "Mes paiements",
-        href: "/patient-libre/paiements",
-        icon: "CreditCard",
+        label: "Ordonnances",
+        href: "/patient-libre/ordonnances",
+        icon: "ClipboardList",
       },
       {
-        label: "Souscrire une assurance",
-        href: "/patient-libre/souscrire",
+        label: "Paiements & portefeuille",
+        href: "/patient-libre/paiements",
+        icon: "Wallet",
+      },
+      {
+        label: "Historique global",
+        href: "/patient-libre/historique",
+        icon: "History",
+      },
+      {
+        label: "Assurance",
+        href: "/patient-libre/assurance",
         icon: "ShieldPlus",
       },
     ],
   },
+
   admin_organisation: {
     role: "admin_organisation",
     label: "Espace Administration",
@@ -214,12 +255,33 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
         icon: "Users",
       },
       {
+        label: "Validations",
+        href: "/admin-organisation/validations",
+        icon: "ShieldCheck",
+      },
+      {
         label: "Organisation",
         href: "/admin-organisation/organisation",
         icon: "Building2",
       },
+      {
+        label: "Paramètres",
+        href: "/admin-organisation/parametres",
+        icon: "Settings",
+      },
+      {
+        label: "Abonnement",
+        href: "/admin-organisation/abonnement",
+        icon: "CreditCard",
+      },
+      {
+        label: "Journal",
+        href: "/admin-organisation/journal",
+        icon: "History",
+      },
     ],
   },
+
   super_admin: {
     role: "super_admin",
     label: "Espace Super Admin",
@@ -251,3 +313,23 @@ export const INSURANCE_TYPES = [
   { id: "mutuelle", label: "Mutuelle de santé" },
   { id: "privee", label: "Assurance privée" },
 ] as const;
+export function getDashboardPathByUser(user: any) {
+  if (
+    user.role === "medecin" &&
+    user.typeCompte === "libre" &&
+    user.modeExercice === "independant"
+  ) {
+    return "/medecin-libre";
+  }
+
+  if (user.role === "medecin") return "/medecin";
+  if (user.role === "assure") return "/assure";
+  if (user.role === "assureur") return "/assureur";
+  if (user.role === "pharmacien") return "/pharmacien";
+  if (user.role === "entreprise") return "/entreprise";
+  if (user.role === "patient_libre") return "/patient-libre";
+  if (user.role === "admin_organisation") return "/admin-organisation";
+  if (user.role === "super_admin") return "/admin";
+
+  return "/auth/login";
+}

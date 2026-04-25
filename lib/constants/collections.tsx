@@ -15,4 +15,10 @@ export const COLLECTIONS = {
   RECU_PAIEMENTS: "recu-paiements",
   CAISSE_JOURNAL: "journaux-caisse",
   SESSIONS_CAISSE: "sessions-caisse",
+  DOSSIERS_MEDICAUX: "dossiers_medicaux",
+  DOCUMENTS_MEDICAUX: "documents_medicaux",
+  ACCES_DMP: "acces_dmp",
+  JOURNAL_ACCES_DMP: "journal_acces_dmp",
+  JOURNAL_CAISSE_DMP: "journal_caisse_dmp",
+  ANTECEDENTS: "antecedents",
 };
