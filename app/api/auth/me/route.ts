@@ -8,6 +8,8 @@ import {
 } from "@/lib/server/appwrite";
 
 type ValidationStatus = "en_attente" | "valide" | "rejete";
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 function resolveValidationStatus(userDoc: any): ValidationStatus {
   if (userDoc?.statutValidation) {

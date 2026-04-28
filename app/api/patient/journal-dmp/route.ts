@@ -6,6 +6,8 @@ import {
   createSessionClient,
   databaseId,
 } from "@/lib/server/appwrite";
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 export async function GET() {
   try {
