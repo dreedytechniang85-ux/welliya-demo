@@ -540,13 +540,15 @@ export default function LoginPage() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => router.push("/admin")}
-                    className="w-full text-center text-xs text-slate-400 transition hover:text-slate-600"
-                  >
-                    Aller à Admin
-                  </button>
+                  {process.env.NODE_ENV === "development" && (
+                    <button
+                      type="button"
+                      onClick={() => router.push("/admin")}
+                      className="w-full text-center text-xs text-slate-400 transition hover:text-slate-600"
+                    >
+                      Aller à Admin
+                    </button>
+                  )}
                 </CardContent>
               </Card>
             )}

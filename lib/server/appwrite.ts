@@ -53,6 +53,10 @@ const accesDmpCollectionId = process.env.APPWRITE_ACCES_DMP_COLLECTION_ID!;
 const journalAccesDmpCollectionId =
   process.env.APPWRITE_JOURNAL_ACCES_DMP_COLLECTION_ID!;
 const antecedentsCollectionId = process.env.APPWRITE_ANTECEDENTS_COLLECTION_ID!;
+const disponibilitesMedecinsCollectionId =
+  process.env.APPWRITE_DISPONIBILITES_MEDECINS_COLLECTION_ID!;
+const produitsAssuranceCollectionId =
+  process.env.APPWRITE_PRODUITS_ASSURANCE_COLLECTION_ID!;
 
 export const SESSION_COOKIE = "weliya-session";
 
@@ -81,6 +85,8 @@ export const COLLECTIONS = {
   ACCES_DMP: accesDmpCollectionId,
   JOURNAL_ACCES_DMP: journalAccesDmpCollectionId,
   ANTECEDENTS: antecedentsCollectionId,
+  DISPONIBILITES_MEDECINS: disponibilitesMedecinsCollectionId,
+  PRODUITS_ASSURANCE: produitsAssuranceCollectionId,
 } as const;
 
 // Client admin : API key, seulement côté serveur

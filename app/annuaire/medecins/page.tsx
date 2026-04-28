@@ -237,8 +237,10 @@ export default function AnnuaireMedecinsPage() {
                       </Button>
                     </Link>
 
-                    <Link href="/auth/login">
-                      <Button className="w-full rounded-xl">Prendre RDV</Button>
+                    <Link href={`/annuaire/medecins/${medecin.id}/rdv`}>
+                      <Button className="rounded-xl">
+                        Prendre rendez-vous
+                      </Button>
                     </Link>
                   </div>
                 </CardContent>

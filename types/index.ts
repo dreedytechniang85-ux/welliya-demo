@@ -151,6 +151,7 @@ export type TypeAssurance = "cmu" | "mutuelle" | "privee";
 
 export type StatutContrat = "actif" | "suspendu" | "expire" | "resilie";
 export type MedicamentTextField = "nom" | "dosage" | "posologie" | "duree";
+export type StatutPaiementPrime = "a_jour" | "en_retard" | "suspendu";
 
 export interface Contrat {
   id: string;
@@ -163,6 +164,14 @@ export interface Contrat {
   dateFin: string;
   prime: number;
   tauxCouverture?: number;
+  // Nouveaux champs
+  produitId?: string | null;
+  numeroContrat?: string;
+
+  plafondAnnuel?: number;
+  plafondParActe?: number;
+  consommationAnnuelle?: number;
+  statutPaiementPrime?: StatutPaiementPrime;
 }
 
 // --------------------------------------------

@@ -21,4 +21,6 @@ export const COLLECTIONS = {
   JOURNAL_ACCES_DMP: "journal_acces_dmp",
   JOURNAL_CAISSE_DMP: "journal_caisse_dmp",
   ANTECEDENTS: "antecedents",
+  DISPONIBILITES_MEDECINS: "disponibilites_medecins",
+  PRODUITS_ASSURANCE: "produits_assurance",
 };

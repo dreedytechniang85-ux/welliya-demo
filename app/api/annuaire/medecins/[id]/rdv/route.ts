@@ -18,18 +18,23 @@ export async function POST(
       patientNom,
       patientEmail,
       patientTelephone,
+      slotDatetime,
       date,
       heure,
       type,
       motif,
     } = body;
 
-    if (!medecinId || !patientNom || !patientTelephone || !date || !heure) {
+    if (!medecinId || !patientNom || !patientTelephone) {
       return NextResponse.json(
-        { error: "Veuillez remplir les champs obligatoires." },
+        { error: "Nom et téléphone sont obligatoires." },
         { status: 400 },
       );
     }
+
+    const rdvDate = slotDatetime
+      ? new Date(slotDatetime).toISOString()
+      : new Date(`${date}T${heure}:00`).toISOString();
 
     const { databases } = createAdminClient();
 
@@ -51,8 +56,6 @@ export async function POST(
       );
     }
 
-    const rdvDate = new Date(`${date}T${heure}:00`).toISOString();
-
     const montant =
       type === "teleconsultation"
         ? Number(medecin.tarifTeleconsultation || 0)
@@ -71,12 +74,14 @@ export async function POST(
         patientTelephone,
         date: rdvDate,
         type: type === "teleconsultation" ? "teleconsultation" : "presentiel",
-        motif: motif || "Demande de rendez-vous",
+        motif: motif || "Demande de rendez-vous public",
         diagnostic: "",
         notes: "",
         statut: "demande_rdv",
         montant,
         source: "annuaire",
+        patientType: "visiteur",
+        rdvPublic: true,
       },
       [
         Permission.read(Role.user(medecinId)),
@@ -87,10 +92,11 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
+      message: "Votre demande de rendez-vous a été envoyée.",
       rdv,
     });
   } catch (error: any) {
-    console.error("ERREUR CREATION RDV ANNUAIRE:", error);
+    console.error("ERREUR CREATION RDV PUBLIC:", error);
 
     return NextResponse.json(
       { error: error?.message || "Erreur création rendez-vous." },

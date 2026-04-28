@@ -125,10 +125,10 @@ export default function PatientLibreDashboard() {
               </Button>
             </Link>
 
-            <Link href="/patient-libre/consultations">
+            <Link href="/annuaire/medecins">
               <Button variant="outline" className="rounded-xl">
                 <CalendarDays className="mr-2 h-4 w-4" />
-                Prendre rendez-vous
+                Trouver un médecin
               </Button>
             </Link>
           </div>
@@ -320,9 +320,9 @@ export default function PatientLibreDashboard() {
                 </p>
               </div>
 
-              <Link href="/patient-libre/consultations">
+              <Link href="/annuaire/medecins">
                 <Button className="w-full rounded-xl">
-                  Prendre rendez-vous
+                  Choisir un médecin disponible
                 </Button>
               </Link>
             </CardContent>

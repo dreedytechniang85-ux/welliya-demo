@@ -73,12 +73,29 @@ export async function GET() {
         avatar: userDoc.avatar ?? "",
         dateCreation: userDoc.dateCreation,
         actif: userDoc.actif,
+
         organisationId: userDoc.organisationId ?? null,
         isOwner: userDoc.isOwner ?? false,
+
         statutValidation: userDoc.statutValidation ?? validationStatus,
         commentaireValidation: userDoc.commentaireValidation ?? "",
         validatedBy: userDoc.validatedBy ?? null,
         dateValidation: userDoc.dateValidation ?? null,
+
+        // ✅ important médecin libre
+        typeCompte: userDoc.typeCompte ?? null,
+        modeExercice: userDoc.modeExercice ?? null,
+        peutExercerEnIndependant: userDoc.peutExercerEnIndependant ?? false,
+        visibleAnnuaire: userDoc.visibleAnnuaire ?? false,
+
+        // ✅ utile profil médecin libre
+        specialite: userDoc.specialite ?? "",
+        numeroOrdre: userDoc.numeroOrdre ?? "",
+        etablissement: userDoc.etablissement ?? "",
+        adresseCabinet: userDoc.adresseCabinet ?? "",
+        teleconsultationActive: userDoc.teleconsultationActive ?? false,
+        tarifConsultation: userDoc.tarifConsultation ?? 0,
+        tarifTeleconsultation: userDoc.tarifTeleconsultation ?? 0,
       },
     });
   } catch (error) {

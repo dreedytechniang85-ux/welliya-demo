@@ -54,6 +54,20 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
       },
       { label: "Ordonnances", href: "/medecin/ordonnances", icon: "Pill" },
       { label: "Planning", href: "/medecin/planning", icon: "Calendar" },
+
+      // ✅ déjà existant chez toi
+      {
+        label: "Disponibilités",
+        href: "/medecin/disponibilites",
+        icon: "CalendarCheck",
+      },
+
+      // 🔥 AJOUT IMPORTANT
+      {
+        label: "Rendez-vous",
+        href: "/medecin/rendez-vous",
+        icon: "CalendarDays",
+      },
     ],
   },
 
@@ -209,10 +223,16 @@ export const PORTALS: Record<UserRole, PortalConfig> = {
         href: "/patient-libre/consultations",
         icon: "Stethoscope",
       },
+
       {
         label: "Téléconsultations",
         href: "/patient-libre/teleconsultations",
         icon: "Video",
+      },
+      {
+        label: "Mes rendez-vous",
+        href: "/patient-libre/mes-rendez-vous",
+        icon: "CalendarDays",
       },
       {
         label: "Ordonnances",
